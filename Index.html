@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur SMH - FO Métaux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fo-red: #CC1111;
+    --fo-red-dark: #951010;
+    --fo-black: #0c0c0c;
+    --fo-ink: #1a1a1a;
+    --bg: #f4f3f0;
+    --paper: #ffffff;
+    --line: #d6d4d0;
+    --green: #1A7A3A;
+    --green-soft: #e8f3eb;
+    --red-soft: #fce8e8;
+    --amber: #c97a00;
+    --amber-soft: #fdf3e0;
+    --muted: #6b6b6b;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Manrope', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--fo-ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .display {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+
+  /* HEADER FO */
+  .fo-header {
+    background: var(--fo-black);
+    color: white;
+    border-bottom: 4px solid var(--fo-red);
+    padding: 22px 32px;
+  }
+  .fo-header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .fo-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .fo-logo {
+    background: var(--fo-red);
+    color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 38px;
+    line-height: 1;
+    padding: 6px 14px 8px;
+    letter-spacing: 0.05em;
+  }
+  .fo-tagline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #d8d8d8;
+  }
+  .fo-tool {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: white;
+    border-left: 3px solid var(--fo-red);
+    padding-left: 16px;
+  }
+  .fo-tool span {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: #b0b0b0;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  h2.section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 28px;
+    letter-spacing: 0.04em;
+    margin: 0 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--fo-black);
+    color: var(--fo-black);
+  }
+  h2.section-title .num {
+    background: var(--fo-red);
+    color: white;
+    padding: 4px 12px 6px;
+    margin-right: 14px;
+    font-size: 24px;
+  }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+
+  /* SECTION PARAMÈTRES */
+  .params-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+  .field label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 14px;
+    color: var(--fo-ink);
+    margin-bottom: 6px;
+  }
+  .field select,
+  .field input {
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--line);
+    background: white;
+    color: var(--fo-ink);
+    transition: border-color 0.15s;
+  }
+  .field select:focus,
+  .field input:focus {
+    outline: none;
+    border-color: var(--fo-red);
+  }
+  .field .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* DOUBLE COLONNE ASSIETTE */
+  .assiette-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  @media (max-width: 900px) {
+    .assiette-grid { grid-template-columns: 1fr; }
+  }
+  .assiette-col {
+    border: 2px solid;
+    padding: 0;
+  }
+  .assiette-col.included { border-color: var(--green); }
+  .assiette-col.excluded { border-color: var(--fo-red); }
+  .col-head {
+    padding: 14px 18px;
+    color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .included .col-head { background: var(--green); }
+  .excluded .col-head { background: var(--fo-red); }
+  .col-head .title-main { font-size: 17px; }
+  .col-head .title-sub { font-size: 12px; font-weight: 500; opacity: 0.9; letter-spacing: 0.1em; }
+  .col-body { padding: 18px; }
+  .col-body .legal {
+    background: #fafaf7;
+    border-left: 3px solid var(--fo-ink);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .line {
+    display: grid;
+    grid-template-columns: 1fr 130px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .line label {
+    font-size: 14px;
+    color: var(--fo-ink);
+  }
+  .line .lbl-strong { font-weight: 600; }
+  .line input {
+    text-align: right;
+    padding: 7px 10px;
+    border: 1.5px solid var(--line);
+    background: white;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+  }
+  .line input:focus {
+    outline: none;
+    border-color: var(--fo-red);
+  }
+  .line .unit {
+    position: absolute;
+    pointer-events: none;
+    color: var(--muted);
+    font-size: 13px;
+    margin-left: 4px;
+  }
+  .subtotal {
+    margin-top: 16px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 16px;
+  }
+  .included .subtotal { background: var(--green-soft); color: var(--green); }
+  .excluded .subtotal { background: var(--red-soft); color: var(--fo-red-dark); }
+  .subtotal .amount { font-size: 22px; }
+
+  /* VERDICT */
+  .verdict-card {
+    background: var(--fo-black);
+    color: white;
+    border: none;
+    padding: 0;
+    overflow: hidden;
+  }
+  .verdict-band {
+    padding: 18px 28px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 14px;
+    color: white;
+    background: var(--fo-red);
+  }
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  @media (max-width: 800px) { .verdict-grid { grid-template-columns: 1fr; } }
+  .verdict-cell {
+    padding: 24px 28px;
+    border-right: 1px solid #2a2a2a;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .verdict-cell:last-child { border-right: none; }
+  .verdict-cell .vk {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 12px;
+    color: #b0b0b0;
+    margin-bottom: 6px;
+  }
+  .verdict-cell .vv {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: white;
+    line-height: 1.1;
+  }
+  .verdict-cell .vv.positive { color: #4cc46a; }
+  .verdict-cell .vv.negative { color: #ff6b6b; }
+  .verdict-cell .vd {
+    font-size: 13px;
+    color: #b0b0b0;
+    margin-top: 6px;
+  }
+
+  .verdict-status {
+    padding: 28px;
+    text-align: center;
+  }
+  .verdict-status.conforme { background: var(--green); }
+  .verdict-status.non-conforme { background: var(--fo-red); }
+  .verdict-status .label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 44px;
+    color: white;
+    line-height: 1;
+  }
+  .verdict-status .sublabel {
+    margin-top: 8px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .rappel-info {
+    background: #1a1a1a;
+    padding: 18px 28px;
+    color: #d8d8d8;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .rappel-info strong { color: white; }
+  .rappel-amount {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    color: #ffba4c;
+    font-size: 20px;
+  }
+
+  /* AVERTISSEMENTS */
+  .alert {
+    background: var(--amber-soft);
+    border-left: 4px solid var(--amber);
+    padding: 14px 18px;
+    margin-top: 18px;
+    font-size: 14px;
+  }
+  .alert strong { color: var(--amber); text-transform: uppercase; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.05em; }
+
+  /* RAPPELS JURIDIQUES */
+  .legal-footer {
+    background: #f4f3f0;
+    border-top: 3px solid var(--fo-black);
+    padding: 28px;
+    margin-top: 40px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .legal-footer h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 12px;
+    color: var(--fo-black);
+    border-bottom: 2px solid var(--fo-red);
+    padding-bottom: 4px;
+    display: inline-block;
+  }
+  .legal-footer ul { margin: 0; padding-left: 18px; }
+  .legal-footer li { margin-bottom: 6px; }
+  .legal-footer .ref { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; color: var(--fo-red); text-transform: uppercase; letter-spacing: 0.03em; }
+
+  /* FOOTER */
+  .page-footer {
+    background: var(--fo-black);
+    color: #b0b0b0;
+    padding: 18px 32px;
+    text-align: center;
+    font-size: 13px;
+    border-top: 4px solid var(--fo-red);
+  }
+  .page-footer strong { color: white; }
+
+  .smh-display {
+    background: var(--fo-black);
+    color: white;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .smh-display .smh-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 14px;
+    color: #d0d0d0;
+  }
+  .smh-display .smh-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 34px;
+    color: white;
+  }
+  .smh-display .smh-detail {
+    font-size: 13px;
+    color: #b0b0b0;
+  }
+  .smh-display .smh-red { color: var(--fo-red); margin-right: 4px; }
+
+  .toggle-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border: 1.5px solid var(--line);
+  }
+  .toggle-group input { display: none; }
+  .toggle-group label {
+    padding: 9px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    background: white;
+    border-right: 1px solid var(--line);
+    transition: all 0.15s;
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: 'Manrope', sans-serif;
+    margin-bottom: 0;
+  }
+  .toggle-group label:last-child { border-right: none; }
+  .toggle-group input:checked + label {
+    background: var(--fo-black);
+    color: white;
+  }
+  .toggle-group label:hover { background: #f0f0ec; }
+  .toggle-group input:checked + label:hover { background: var(--fo-black); }
+</style>
+</head>
+<body>
+
+<header class="fo-header">
+  <div class="fo-header-inner">
+    <div class="fo-brand">
+      <div class="fo-logo">FO</div>
+      <div>
+        <div class="fo-tool">SIMULATEUR SMH<span>Salaire Minimum Hiérarchique – CCN Métallurgie IDCC 3248</span></div>
+      </div>
+    </div>
+    <div class="fo-tagline">LA FORCE DES MÉTALLOS</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- SECTION 1 - PARAMÈTRES -->
+  <h2 class="section-title"><span class="num">1</span>Classification et durée du travail</h2>
+  <div class="card">
+    <div class="params-grid">
+      <div class="field">
+        <label for="annee">Année de référence</label>
+        <select id="annee">
+          <option value="2026">2026 (avenant du 20 février 2026)</option>
+          <option value="2024">2024 / 2025 (avenant n°3 du 11 juillet 2023)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="classe">Classe d'emploi</label>
+        <select id="classe">
+          <optgroup label="Groupe A – Non-cadre">
+            <option value="A1">A1</option>
+            <option value="A2">A2</option>
+          </optgroup>
+          <optgroup label="Groupe B – Non-cadre">
+            <option value="B3">B3</option>
+            <option value="B4">B4</option>
+          </optgroup>
+          <optgroup label="Groupe C – Non-cadre">
+            <option value="C5">C5</option>
+            <option value="C6">C6 (seuil d'accueil Bac+2)</option>
+          </optgroup>
+          <optgroup label="Groupe D – Non-cadre">
+            <option value="D7" selected>D7</option>
+            <option value="D8">D8</option>
+          </optgroup>
+          <optgroup label="Groupe E – Non-cadre">
+            <option value="E9">E9</option>
+            <option value="E10">E10</option>
+          </optgroup>
+          <optgroup label="Groupe F – Cadre">
+            <option value="F11">F11 (seuil d'accueil Bac+5)</option>
+            <option value="F12">F12</option>
+          </optgroup>
+          <optgroup label="Groupe G – Cadre">
+            <option value="G13">G13</option>
+            <option value="G14">G14</option>
+          </optgroup>
+          <optgroup label="Groupe H – Cadre">
+            <option value="H15">H15</option>
+            <option value="H16">H16</option>
+          </optgroup>
+          <optgroup label="Groupe I – Cadre">
+            <option value="I17">I17</option>
+            <option value="I18">I18</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field">
+        <label for="forfait">Durée du travail</label>
+        <select id="forfait">
+          <option value="35h">35h hebdo (base)</option>
+          <option value="fh1">Forfait heures > 1607h ≤ 1767h (+15%)</option>
+          <option value="fh2">Forfait heures > 1767h ≤ 1927h (+30%)</option>
+          <option value="fj">Forfait jours sur l'année (+30%)</option>
+        </select>
+      </div>
+      <div class="field" id="debutantWrap" style="display:none;">
+        <label for="debutant">Cadre débutant F (6 premières années)</label>
+        <select id="debutant">
+          <option value="0">Non / ≥ 6 ans d'expérience (barème normal)</option>
+          <option value="1">Moins de 2 ans d'expérience (+5%)</option>
+          <option value="2">De 2 à moins de 4 ans (+5%)</option>
+          <option value="3">De 4 à 6 ans (+8%)</option>
+        </select>
+        <div class="hint">Article 139 CCNM — uniquement F11 et F12.</div>
+      </div>
+      <div class="field">
+        <label>Quotité de travail</label>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="number" id="quotite" min="10" max="100" step="1" value="100" style="width:90px;">
+          <span style="color: var(--muted); font-size: 14px;">% (proratisation temps partiel)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="smh-display" id="smhDisplay">
+      <div>
+        <div class="smh-label">SMH applicable (annuel brut)</div>
+        <div class="smh-detail" id="smhDetail">—</div>
+      </div>
+      <div class="smh-value"><span class="smh-red">▸</span><span id="smhValue">—</span></div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 - ASSIETTE DE COMPARAISON -->
+  <h2 class="section-title"><span class="num">2</span>Éléments de rémunération du bulletin</h2>
+  <div class="assiette-grid">
+
+    <!-- COLONNE INCLUS -->
+    <div class="assiette-col included">
+      <div class="col-head">
+        <div>
+          <div class="title-main">✓ Inclus dans l'assiette</div>
+          <div class="title-sub">Comptent pour atteindre le SMH</div>
+        </div>
+      </div>
+      <div class="col-body">
+        <div class="legal">
+          <strong>Article 140 CCNM —</strong> Sont intégrés tous les éléments bruts versés en contrepartie ou à l'occasion du travail, quelles qu'en soient la dénomination, la nature, la périodicité ou la source juridique. Toutes les sommes brutes du bulletin supportant cotisations Sécu sont incluses, sauf celles listées à droite.<br>
+          <strong>TJ Paris 02/12/2025 —</strong> La prime d'ancienneté <em>d'entreprise</em> reste incluse (seule celle de branche est exclue).
+        </div>
+
+        <div class="line"><label class="lbl-strong" for="i_base">Salaire de base (annuel brut)</label><input type="number" id="i_base" min="0" step="100" value="0"></div>
+        <div class="line"><label for="i_13e">13ᵉ mois / prime annuelle / prime fin d'année</label><input type="number" id="i_13e" min="0" step="100" value="0"></div>
+        <div class="line"><label for="i_vac">Prime de vacances</label><input type="number" id="i_vac" min="0" step="50" value="0"></div>
+        <div class="line"><label for="i_obj">Primes d'objectifs / variable / performance</label><input type="number" id="i_obj" min="0" step="100" value="0"></div>
+        <div class="line"><label for="i_anc_ent">Prime d'ancienneté <em>d'entreprise</em> <small>(hors branche)</small></label><input type="number" id="i_anc_ent" min="0" step="50" value="0"></div>
+        <div class="line"><label for="i_avn">Avantages en nature (logement, véhicule, repas)</label><input type="number" id="i_avn" min="0" step="50" value="0"></div>
+        <div class="line"><label for="i_aut">Autres primes liées au travail effectif</label><input type="number" id="i_aut" min="0" step="50" value="0"></div>
+
+        <div class="subtotal">
+          <span>Total annuel inclus</span>
+          <span class="amount" id="totalInclus">0 €</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLONNE EXCLUS -->
+    <div class="assiette-col excluded">
+      <div class="col-head">
+        <div>
+          <div class="title-main">✗ Exclus de l'assiette</div>
+          <div class="title-sub">S'ajoutent PAR-DESSUS le SMH</div>
+        </div>
+      </div>
+      <div class="col-body">
+        <div class="legal">
+          <strong>Article 140 CCNM —</strong> Sont exclus : prime d'ancienneté de branche (Titre X chapitre 2), majorations travaux pénibles/dangereux/insalubres, et contreparties salariales liées à des organisations ou conditions particulières de travail (équipes successives, astreintes, etc.) non versées en contrepartie du travail effectif.<br>
+          <strong>TJ Paris 02/12/2025 —</strong> L'UIMM a été condamnée pour exécution déloyale. Les primes de sujétion (nuit, équipes, astreintes, panier, pénibilité) <strong>ne peuvent pas servir à combler le SMH</strong>.
+        </div>
+
+        <div class="line"><label class="lbl-strong" for="e_anc_branche">Prime d'ancienneté <em>de branche</em> <small>(groupes A→E, ≥3 ans)</small></label><input type="number" id="e_anc_branche" min="0" step="50" value="0"></div>
+        <div class="line"><label for="e_eq">Prime d'équipe / quart / 2×8 / 3×8 / 5×8</label><input type="number" id="e_eq" min="0" step="50" value="0"></div>
+        <div class="line"><label for="e_nuit">Prime de nuit</label><input type="number" id="e_nuit" min="0" step="50" value="0"></div>
+        <div class="line"><label for="e_panier">Prime de panier / casse-croûte</label><input type="number" id="e_panier" min="0" step="50" value="0"></div>
+        <div class="line"><label for="e_astr">Prime d'astreinte / dérangement</label><input type="number" id="e_astr" min="0" step="50" value="0"></div>
+        <div class="line"><label for="e_pen">Maj. travaux pénibles / dangereux / insalubres</label><input type="number" id="e_pen" min="0" step="50" value="0"></div>
+        <div class="line"><label for="e_hs">Heures supplémentaires + majorations</label><input type="number" id="e_hs" min="0" step="50" value="0"></div>
+        <div class="line"><label for="e_int">Intéressement</label><input type="number" id="e_int" min="0" step="100" value="0"></div>
+        <div class="line"><label for="e_par">Participation</label><input type="number" id="e_par" min="0" step="100" value="0"></div>
+        <div class="line"><label for="e_ppv">Prime de partage de valeur (PPV)</label><input type="number" id="e_ppv" min="0" step="100" value="0"></div>
+        <div class="line"><label for="e_exc">Indemnités exceptionnelles / gratifications bénévoles</label><input type="number" id="e_exc" min="0" step="50" value="0"></div>
+        <div class="line"><label for="e_frais">Remboursements de frais professionnels</label><input type="number" id="e_frais" min="0" step="50" value="0"></div>
+
+        <div class="subtotal">
+          <span>Total annuel exclu</span>
+          <span class="amount" id="totalExclus">0 €</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert">
+    <strong>Astuce de saisie —</strong> Tous les montants sont à indiquer en <strong>brut annuel</strong>. Si tu as le mensuel sur le bulletin, multiplie par 12. Pour le 13ᵉ mois saisi à part, ne pas le réintégrer dans le salaire de base. Saisie d'un seul mois pour la nuit, l'astreinte, panier ? Annualise (× nombre de mois concernés).
+  </div>
+
+  <!-- SECTION 3 - VERDICT -->
+  <h2 class="section-title"><span class="num">3</span>Verdict de conformité</h2>
+  <div class="card verdict-card">
+    <div class="verdict-band">RÉSULTAT DU CONTRÔLE SMH</div>
+
+    <div class="verdict-grid">
+      <div class="verdict-cell">
+        <div class="vk">SMH applicable</div>
+        <div class="vv" id="vSmh">—</div>
+        <div class="vd" id="vSmhDetail">Annuel brut</div>
+      </div>
+      <div class="verdict-cell">
+        <div class="vk">Rémunération comparable (assiette)</div>
+        <div class="vv" id="vAssiette">—</div>
+        <div class="vd">Total éléments inclus</div>
+      </div>
+      <div class="verdict-cell">
+        <div class="vk">Écart vs SMH</div>
+        <div class="vv" id="vEcart">—</div>
+        <div class="vd" id="vEcartPct">—</div>
+      </div>
+    </div>
+
+    <div class="verdict-status conforme" id="verdictStatus">
+      <div class="label" id="verdictLabel">À CALCULER</div>
+      <div class="sublabel" id="verdictSublabel">Renseigne les montants ci-dessus</div>
+    </div>
+
+    <div class="rappel-info" id="rappelInfo" style="display:none;">
+      <div>
+        <strong>Estimation rappel de salaire</strong> sur la prescription triennale (article L. 3245-1 du Code du travail) :
+        <span class="rappel-amount" id="rappel3ans">—</span>
+        <span style="color:#888;">(3 ans × écart annuel actuel)</span>
+      </div>
+      <div style="margin-top:8px;">
+        ⚠ Cette estimation suppose un écart constant sur 3 ans. Pour un calcul exact, reprendre les bulletins année par année (les grilles 2024 et 2026 diffèrent). Vérifier aussi la <strong>GCIR (art. 157)</strong> si le salarié était présent avant le 01/01/2024.
+      </div>
+    </div>
+  </div>
+
+  <!-- RAPPELS JURIDIQUES -->
+  <div class="legal-footer">
+    <h3>Repères juridiques essentiels</h3>
+    <ul>
+      <li><span class="ref">Article 140 CCNM</span> — Assiette de comparaison du SMH. Seuls trois éléments sont exclus par le texte : la prime d'ancienneté <em>de branche</em>, les majorations pour travaux pénibles/dangereux/insalubres, et les contreparties liées à des organisations particulières de travail (équipes, nuit, astreintes…) non versées en contrepartie du travail effectif.</li>
+      <li><span class="ref">TJ Paris, 02/12/2025</span> (RG 25/08553) — UIMM condamnée pour exécution déloyale de la convention. Confirmation que les primes de sujétion sont exclues de l'assiette ; en revanche, seule la prime d'ancienneté <em>de branche</em> est exclue (la prime d'ancienneté d'entreprise reste incluse).</li>
+      <li><span class="ref">Article 139 CCNM</span> — Majorations forfaits : +15 % pour forfait heures entre 1607h et 1767h ; +30 % pour forfait heures entre 1767h et 1927h ou pour forfait jours.</li>
+      <li><span class="ref">Article 157 CCNM (GCIR)</span> — Garantie Conventionnelle Individuelle de Rémunération : pour les salariés présents avant le 01/01/2024, si nouveau SMH + ancienneté < rémunération de décembre 2023, indemnité différentielle obligatoire sur ligne distincte.</li>
+      <li><span class="ref">Article L. 3245-1 Code du travail</span> — Prescription triennale : rappel de salaire possible sur les 3 dernières années.</li>
+      <li><span class="ref">SMIC 2026</span> — 21 876,36 € bruts annuels (1 823,03 € mensuels). En cas de SMH inférieur (A1/A2 grille 2024), le SMIC s'applique comme plancher légal.</li>
+      <li><span class="ref">Prime d'ancienneté de branche</span> — Groupes A à E uniquement, à partir de 3 ans d'ancienneté, plafond 15 ans. Valeur du point fixée par accords territoriaux. Doit figurer sur une ligne distincte.</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer class="page-footer">
+  <strong>FO Métaux</strong> — Coordination FO ArcelorMittal France — Outil délégués v1.0 — Sources : grilles SMH UIMM 01/01/2024 et 01/01/2026, CCNM IDCC 3248, jurisprudence TJ Paris 02/12/2025.
+</footer>
+
+<script>
+// ============================================================
+// DATA — Grilles SMH officielles (Annexe 6 / 6-1 CCNM)
+// ============================================================
+
+// Base 35h — Avenant n°3 du 11/07/2023 (grille 2024, toujours en vigueur 2025)
+const SMH_2024 = {
+  A1: 21700, A2: 21850,
+  B3: 22450, B4: 23400,
+  C5: 24250, C6: 25550,
+  D7: 26400, D8: 28450,
+  E9: 30500, E10: 33700,
+  F11: 34900, F12: 36700,
+  G13: 40000, G14: 43900,
+  H15: 47000, H16: 52000,
+  I17: 59300, I18: 68000
+};
+
+// Base 35h — Avenant du 20/02/2026 (rétroactif 01/01/2026, avis d'extension 15/03/2026)
+const SMH_2026 = {
+  A1: 21980, A2: 22100,
+  B3: 22710, B4: 23620,
+  C5: 24510, C6: 25780,
+  D7: 26680, D8: 28700,
+  E9: 30760, E10: 33970,
+  F11: 35200, F12: 37000,
+  G13: 40350, G14: 44250,
+  H15: 47380, H16: 52370,
+  I17: 59720, I18: 68450
+};
+
+// Barème adapté débutants F (majorations 5% / 5% / 8% incluses)
+// [<2 ans, 2-4 ans, 4-6 ans]
+const SMH_DEBUTANT_2024 = {
+  F11: [28200, 29610, 31979],
+  F12: [29700, 31185, 33680]
+};
+const SMH_DEBUTANT_2026 = {
+  F11: [28430, 29852, 32240],
+  F12: [29940, 31437, 33952]
+};
+
+// SMIC annuel 2026
+const SMIC_2026 = 21876.36;
+const SMIC_2024 = 21203.04; // pour info
+
+// ============================================================
+// UI
+// ============================================================
+
+const $ = (id) => document.getElementById(id);
+
+const elInputs = [
+  'i_base','i_13e','i_vac','i_obj','i_anc_ent','i_avn','i_aut',
+  'e_anc_branche','e_eq','e_nuit','e_panier','e_astr','e_pen','e_hs',
+  'e_int','e_par','e_ppv','e_exc','e_frais'
+];
+
+function fmt(n) {
+  if (!isFinite(n)) return '—';
+  return Math.round(n).toLocaleString('fr-FR') + ' €';
+}
+function fmtPct(p) {
+  if (!isFinite(p)) return '—';
+  const sign = p >= 0 ? '+' : '';
+  return sign + p.toFixed(1) + ' %';
+}
+
+function getSMH() {
+  const annee = $('annee').value;
+  const classe = $('classe').value;
+  const forfait = $('forfait').value;
+  const debutant = parseInt($('debutant').value || '0', 10);
+  const quotite = Math.max(10, Math.min(100, parseFloat($('quotite').value) || 100)) / 100;
+
+  const grille = (annee === '2026') ? SMH_2026 : SMH_2024;
+  const grilleDeb = (annee === '2026') ? SMH_DEBUTANT_2026 : SMH_DEBUTANT_2024;
+  const smic = (annee === '2026') ? SMIC_2026 : SMIC_2024;
+
+  let base = grille[classe];
+  let detail = `Annexe 6-1 CCNM — Grille ${annee} base 35h`;
+  let isDebutant = false;
+
+  // Cas cadre débutant F11/F12
+  if ((classe === 'F11' || classe === 'F12') && debutant > 0) {
+    base = grilleDeb[classe][debutant - 1];
+    isDebutant = true;
+    detail = `Barème débutant F (majorations 5% / 8% incluses) — ${annee}`;
+  }
+
+  // Application majoration forfait
+  let mult = 1;
+  let majLabel = '';
+  if (forfait === 'fh1')      { mult = 1.15; majLabel = ' +15% (forfait heures 1607-1767h)'; }
+  else if (forfait === 'fh2') { mult = 1.30; majLabel = ' +30% (forfait heures 1767-1927h)'; }
+  else if (forfait === 'fj')  { mult = 1.30; majLabel = ' +30% (forfait jours)'; }
+
+  // ATTENTION : pour les barèmes débutants F, la convention prévoit
+  // qu'on applique d'abord la majoration débutant, puis la majoration forfait.
+  // L'UIMM publie des barèmes spécifiques mais leur calcul revient au même.
+  let smh = base * mult;
+
+  // Application SMIC comme plancher (seulement pour 35h base, pas pour forfait)
+  let appliquerSmic = false;
+  if (forfait === '35h' && !isDebutant && smh < smic) {
+    smh = smic;
+    appliquerSmic = true;
+  }
+
+  // Proratisation temps partiel
+  smh = smh * quotite;
+
+  if (majLabel) detail += majLabel;
+  if (quotite < 1) detail += ` — prorata ${(quotite*100).toFixed(0)}%`;
+  if (appliquerSmic) detail += ` — relevé au SMIC ${annee}`;
+
+  return { smh: smh, detail: detail, base: base, mult: mult, quotite: quotite, appliquerSmic: appliquerSmic };
+}
+
+function calcul() {
+  // Affichage / masquage du sélecteur débutant pour F11/F12
+  const classe = $('classe').value;
+  if (classe === 'F11' || classe === 'F12') {
+    $('debutantWrap').style.display = '';
+  } else {
+    $('debutantWrap').style.display = 'none';
+    $('debutant').value = '0';
+  }
+
+  const { smh, detail } = getSMH();
+
+  // Totaux assiette
+  const sum = (ids) => ids.reduce((s, id) => s + (parseFloat($(id).value) || 0), 0);
+  const totalInclus = sum(['i_base','i_13e','i_vac','i_obj','i_anc_ent','i_avn','i_aut']);
+  const totalExclus = sum(['e_anc_branche','e_eq','e_nuit','e_panier','e_astr','e_pen','e_hs','e_int','e_par','e_ppv','e_exc','e_frais']);
+
+  // Affichages
+  $('smhValue').textContent = fmt(smh);
+  $('smhDetail').textContent = detail;
+  $('totalInclus').textContent = fmt(totalInclus);
+  $('totalExclus').textContent = fmt(totalExclus);
+
+  $('vSmh').textContent = fmt(smh);
+  $('vSmhDetail').textContent = detail;
+  $('vAssiette').textContent = fmt(totalInclus);
+
+  const ecart = totalInclus - smh;
+  $('vEcart').textContent = (ecart >= 0 ? '+' : '') + fmt(ecart);
+  $('vEcart').className = 'vv ' + (ecart >= 0 ? 'positive' : 'negative');
+
+  if (smh > 0 && totalInclus > 0) {
+    const pct = (ecart / smh) * 100;
+    $('vEcartPct').textContent = fmtPct(pct) + ' par rapport au SMH';
+  } else {
+    $('vEcartPct').textContent = '—';
+  }
+
+  const status = $('verdictStatus');
+  const label = $('verdictLabel');
+  const sub = $('verdictSublabel');
+  const rappel = $('rappelInfo');
+
+  if (totalInclus === 0) {
+    status.className = 'verdict-status';
+    status.style.background = '#3a3a3a';
+    label.textContent = 'À CALCULER';
+    sub.textContent = 'Renseigne au moins le salaire de base ci-dessus';
+    rappel.style.display = 'none';
+  } else if (ecart >= 0) {
+    status.className = 'verdict-status conforme';
+    label.textContent = '✓ CONFORME';
+    sub.textContent = `La rémunération annuelle dépasse le SMH applicable de ${fmt(ecart)}.`;
+    rappel.style.display = 'none';
+  } else {
+    status.className = 'verdict-status non-conforme';
+    label.textContent = '✗ NON CONFORME';
+    sub.textContent = `Manque ${fmt(-ecart)} par an pour atteindre le SMH applicable. Régularisation due.`;
+    $('rappel3ans').textContent = fmt(-ecart * 3);
+    rappel.style.display = 'block';
+  }
+}
+
+// Init : valeurs par défaut pour exemple D7 + 2200/mois × 13
+function initExemple() {
+  $('i_base').value = 26400;     // 2200 × 12
+  $('i_13e').value  = 2200;      // 1 mois supplémentaire
+  calcul();
+}
+
+// Listeners
+['annee','classe','forfait','debutant','quotite', ...elInputs].forEach(id => {
+  $(id).addEventListener('input', calcul);
+  $(id).addEventListener('change', calcul);
+});
+
+document.addEventListener('DOMContentLoaded', initExemple);
+initExemple();
+</script>
+
+</body>
+</html>
