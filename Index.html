@@ -523,13 +523,29 @@
         </select>
       </div>
       <div class="field">
-        <label for="forfait">Durée du travail</label>
+        <label for="forfait">Régime de durée du travail</label>
         <select id="forfait">
-          <option value="35h">35h hebdo (base)</option>
+          <option value="35h">Durée hebdomadaire (35h ou +)</option>
           <option value="fh1">Forfait heures > 1607h ≤ 1767h (+15%)</option>
           <option value="fh2">Forfait heures > 1767h ≤ 1927h (+30%)</option>
           <option value="fj">Forfait jours sur l'année (+30%)</option>
         </select>
+      </div>
+      <div class="field" id="dureeHebdoWrap">
+        <label for="dureeHebdo">Durée contractuelle hebdo</label>
+        <select id="dureeHebdo">
+          <option value="35">35 heures (base)</option>
+          <option value="36">36 heures (1 HS structurelle)</option>
+          <option value="37">37 heures (2 HS structurelles)</option>
+          <option value="37.5">37,5 heures (2,5 HS structurelles)</option>
+          <option value="38">38 heures (3 HS structurelles)</option>
+          <option value="39">39 heures (4 HS structurelles)</option>
+          <option value="40">40 heures (5 HS structurelles)</option>
+          <option value="41">41 heures (6 HS structurelles)</option>
+          <option value="42">42 heures (7 HS structurelles)</option>
+          <option value="43">43 heures (8 HS structurelles)</option>
+        </select>
+        <div class="hint">Le SMH base 35h est adapté à la durée réelle (+ majoration 25% sur HS structurelles, art. 140 CCNM).</div>
       </div>
       <div class="field" id="debutantWrap" style="display:none;">
         <label for="debutant">Cadre débutant F (6 premières années)</label>
@@ -574,10 +590,12 @@
       <div class="col-body">
         <div class="legal">
           <strong>Article 140 CCNM —</strong> Sont intégrés tous les éléments bruts versés en contrepartie ou à l'occasion du travail, quelles qu'en soient la dénomination, la nature, la périodicité ou la source juridique. Toutes les sommes brutes du bulletin supportant cotisations Sécu sont incluses, sauf celles listées à droite.<br>
-          <strong>TJ Paris 02/12/2025 —</strong> La prime d'ancienneté <em>d'entreprise</em> reste incluse (seule celle de branche est exclue).
+          <strong>TJ Paris 02/12/2025 —</strong> La prime d'ancienneté <em>d'entreprise</em> reste incluse (seule celle de branche est exclue).<br>
+          <strong>Article 160 CCNM (analogie GCIR) —</strong> Les HS <em>structurelles</em> stipulées au contrat ne sont pas exclues. Le SMH est <strong>adapté à la durée contractuelle</strong> (paramètre à gauche).
         </div>
 
-        <div class="line"><label class="lbl-strong" for="i_base">Salaire de base (annuel brut)</label><input type="number" id="i_base" min="0" step="100" value="0"></div>
+        <div class="line"><label class="lbl-strong" for="i_base">Salaire de base (annuel brut, hors HS)</label><input type="number" id="i_base" min="0" step="100" value="0"></div>
+        <div class="line"><label for="i_hs_struct">HS <em>structurelles / contractuelles</em> <small>(majoration incluse — ex. contrat 39h)</small></label><input type="number" id="i_hs_struct" min="0" step="50" value="0"></div>
         <div class="line"><label for="i_13e">13ᵉ mois / prime annuelle / prime fin d'année</label><input type="number" id="i_13e" min="0" step="100" value="0"></div>
         <div class="line"><label for="i_vac">Prime de vacances</label><input type="number" id="i_vac" min="0" step="50" value="0"></div>
         <div class="line"><label for="i_obj">Primes d'objectifs / variable / performance</label><input type="number" id="i_obj" min="0" step="100" value="0"></div>
@@ -603,7 +621,8 @@
       <div class="col-body">
         <div class="legal">
           <strong>Article 140 CCNM —</strong> Sont exclus : prime d'ancienneté de branche (Titre X chapitre 2), majorations travaux pénibles/dangereux/insalubres, et contreparties salariales liées à des organisations ou conditions particulières de travail (équipes successives, astreintes, etc.) non versées en contrepartie du travail effectif.<br>
-          <strong>TJ Paris 02/12/2025 —</strong> L'UIMM a été condamnée pour exécution déloyale. Les primes de sujétion (nuit, équipes, astreintes, panier, pénibilité) <strong>ne peuvent pas servir à combler le SMH</strong>.
+          <strong>TJ Paris 02/12/2025 —</strong> L'UIMM a été condamnée pour exécution déloyale. Les primes de sujétion (nuit, équipes, astreintes, panier, pénibilité) <strong>ne peuvent pas servir à combler le SMH</strong>.<br>
+          <strong>Position FO Métaux —</strong> Les HS <em>conjoncturelles</em> (hors durée contractuelle) sont exclues. Les HS <em>structurelles</em> (contractuelles) sont incluses, mais le SMH est alors adapté à la durée contractuelle (à gauche).
         </div>
 
         <div class="line"><label class="lbl-strong" for="e_anc_branche">Prime d'ancienneté <em>de branche</em> <small>(groupes A→E, ≥3 ans)</small></label><input type="number" id="e_anc_branche" min="0" step="50" value="0"></div>
@@ -612,7 +631,7 @@
         <div class="line"><label for="e_panier">Prime de panier / casse-croûte</label><input type="number" id="e_panier" min="0" step="50" value="0"></div>
         <div class="line"><label for="e_astr">Prime d'astreinte / dérangement</label><input type="number" id="e_astr" min="0" step="50" value="0"></div>
         <div class="line"><label for="e_pen">Maj. travaux pénibles / dangereux / insalubres</label><input type="number" id="e_pen" min="0" step="50" value="0"></div>
-        <div class="line"><label for="e_hs">Heures supplémentaires + majorations</label><input type="number" id="e_hs" min="0" step="50" value="0"></div>
+        <div class="line"><label for="e_hs">HS <em>conjoncturelles / occasionnelles</em> <small>(hors durée contractuelle)</small></label><input type="number" id="e_hs" min="0" step="50" value="0"></div>
         <div class="line"><label for="e_int">Intéressement</label><input type="number" id="e_int" min="0" step="100" value="0"></div>
         <div class="line"><label for="e_par">Participation</label><input type="number" id="e_par" min="0" step="100" value="0"></div>
         <div class="line"><label for="e_ppv">Prime de partage de valeur (PPV)</label><input type="number" id="e_ppv" min="0" step="100" value="0"></div>
@@ -628,7 +647,7 @@
   </div>
 
   <div class="alert">
-    <strong>Astuce de saisie —</strong> Tous les montants sont à indiquer en <strong>brut annuel</strong>. Si tu as le mensuel sur le bulletin, multiplie par 12. Pour le 13ᵉ mois saisi à part, ne pas le réintégrer dans le salaire de base. Saisie d'un seul mois pour la nuit, l'astreinte, panier ? Annualise (× nombre de mois concernés).
+    <strong>Astuce de saisie —</strong> Tous les montants sont à indiquer en <strong>brut annuel</strong>. Si tu as le mensuel sur le bulletin, multiplie par 12. Pour le 13ᵉ mois saisi à part, ne pas le réintégrer dans le salaire de base. <strong>Pour les HS</strong> : si le contrat prévoit une durée hebdo > 35h (ex. 39h), saisir <em>séparément</em> à gauche le salaire de base (équivalent 35h) et les HS structurelles + majo (35e à la durée contractuelle), et choisir la bonne durée hebdo en haut. Les HS occasionnelles au-delà de la durée contractuelle vont à droite (exclues). Saisie d'un seul mois pour la nuit, l'astreinte, panier ? Annualise (× nombre de mois concernés).
   </div>
 
   <!-- SECTION 3 - VERDICT -->
@@ -676,6 +695,7 @@
     <h3>Repères juridiques essentiels</h3>
     <ul>
       <li><span class="ref">Article 140 CCNM</span> — Assiette de comparaison du SMH. Seuls trois éléments sont exclus par le texte : la prime d'ancienneté <em>de branche</em>, les majorations pour travaux pénibles/dangereux/insalubres, et les contreparties liées à des organisations particulières de travail (équipes, nuit, astreintes…) non versées en contrepartie du travail effectif.</li>
+      <li><span class="ref">Heures supplémentaires</span> — Les HS <strong>structurelles</strong> (stipulées au contrat, ex. contrat 39h hebdo) sont incluses dans l'assiette de comparaison (logique de l'art. 160 GCIR : « sans que soient exclues les heures supplémentaires stipulées au contrat de travail »). En contrepartie, le SMH base 35h doit être <strong>adapté à la durée contractuelle</strong> du salarié (règle de trois + majoration 25% sur les HS). Les HS <strong>conjoncturelles</strong> (au-delà de la durée contractuelle, ponctuelles) restent exclues : elles ne peuvent pas servir à combler le SMH d'un contrat 35h.</li>
       <li><span class="ref">TJ Paris, 02/12/2025</span> (RG 25/08553) — UIMM condamnée pour exécution déloyale de la convention. Confirmation que les primes de sujétion sont exclues de l'assiette ; en revanche, seule la prime d'ancienneté <em>de branche</em> est exclue (la prime d'ancienneté d'entreprise reste incluse).</li>
       <li><span class="ref">Article 139 CCNM</span> — Majorations forfaits : +15 % pour forfait heures entre 1607h et 1767h ; +30 % pour forfait heures entre 1767h et 1927h ou pour forfait jours.</li>
       <li><span class="ref">Article 157 CCNM (GCIR)</span> — Garantie Conventionnelle Individuelle de Rémunération : pour les salariés présents avant le 01/01/2024, si nouveau SMH + ancienneté < rémunération de décembre 2023, indemnité différentielle obligatoire sur ligne distincte.</li>
@@ -744,7 +764,7 @@ const SMIC_2024 = 21203.04; // pour info
 const $ = (id) => document.getElementById(id);
 
 const elInputs = [
-  'i_base','i_13e','i_vac','i_obj','i_anc_ent','i_avn','i_aut',
+  'i_base','i_hs_struct','i_13e','i_vac','i_obj','i_anc_ent','i_avn','i_aut',
   'e_anc_branche','e_eq','e_nuit','e_panier','e_astr','e_pen','e_hs',
   'e_int','e_par','e_ppv','e_exc','e_frais'
 ];
@@ -765,6 +785,7 @@ function getSMH() {
   const forfait = $('forfait').value;
   const debutant = parseInt($('debutant').value || '0', 10);
   const quotite = Math.max(10, Math.min(100, parseFloat($('quotite').value) || 100)) / 100;
+  const dureeHebdo = parseFloat($('dureeHebdo').value) || 35;
 
   const grille = (annee === '2026') ? SMH_2026 : SMH_2024;
   const grilleDeb = (annee === '2026') ? SMH_DEBUTANT_2026 : SMH_DEBUTANT_2024;
@@ -781,21 +802,27 @@ function getSMH() {
     detail = `Barème débutant F (majorations 5% / 8% incluses) — ${annee}`;
   }
 
-  // Application majoration forfait
+  // Application majoration forfait ou adaptation durée hebdo structurelle
   let mult = 1;
   let majLabel = '';
   if (forfait === 'fh1')      { mult = 1.15; majLabel = ' +15% (forfait heures 1607-1767h)'; }
   else if (forfait === 'fh2') { mult = 1.30; majLabel = ' +30% (forfait heures 1767-1927h)'; }
   else if (forfait === 'fj')  { mult = 1.30; majLabel = ' +30% (forfait jours)'; }
+  else if (forfait === '35h' && dureeHebdo > 35) {
+    // Adaptation du SMH à la durée contractuelle :
+    //   HS structurelles majorées à 25% sur 35h-43h (art. L. 3121-36 Code du travail)
+    //   Équivalent 35h = 35h normales + (HS × 1,25)
+    const hs = dureeHebdo - 35;
+    const equiv35 = 35 + (hs * 1.25);
+    mult = equiv35 / 35;
+    majLabel = ` ${dureeHebdo}h hebdo (HS structurelles +25%, soit ×${mult.toFixed(4)})`;
+  }
 
-  // ATTENTION : pour les barèmes débutants F, la convention prévoit
-  // qu'on applique d'abord la majoration débutant, puis la majoration forfait.
-  // L'UIMM publie des barèmes spécifiques mais leur calcul revient au même.
   let smh = base * mult;
 
-  // Application SMIC comme plancher (seulement pour 35h base, pas pour forfait)
+  // Application SMIC comme plancher (seulement pour 35h sec, pas pour forfait ni si durée > 35h)
   let appliquerSmic = false;
-  if (forfait === '35h' && !isDebutant && smh < smic) {
+  if (forfait === '35h' && !isDebutant && dureeHebdo === 35 && smh < smic) {
     smh = smic;
     appliquerSmic = true;
   }
@@ -803,7 +830,7 @@ function getSMH() {
   // Proratisation temps partiel
   smh = smh * quotite;
 
-  if (majLabel) detail += majLabel;
+  if (majLabel) detail += ' —' + majLabel;
   if (quotite < 1) detail += ` — prorata ${(quotite*100).toFixed(0)}%`;
   if (appliquerSmic) detail += ` — relevé au SMIC ${annee}`;
 
@@ -820,11 +847,20 @@ function calcul() {
     $('debutant').value = '0';
   }
 
+  // Affichage / masquage du sélecteur durée hebdo (uniquement si pas de forfait annuel)
+  const forfait = $('forfait').value;
+  if (forfait === '35h') {
+    $('dureeHebdoWrap').style.display = '';
+  } else {
+    $('dureeHebdoWrap').style.display = 'none';
+    $('dureeHebdo').value = '35';
+  }
+
   const { smh, detail } = getSMH();
 
   // Totaux assiette
   const sum = (ids) => ids.reduce((s, id) => s + (parseFloat($(id).value) || 0), 0);
-  const totalInclus = sum(['i_base','i_13e','i_vac','i_obj','i_anc_ent','i_avn','i_aut']);
+  const totalInclus = sum(['i_base','i_hs_struct','i_13e','i_vac','i_obj','i_anc_ent','i_avn','i_aut']);
   const totalExclus = sum(['e_anc_branche','e_eq','e_nuit','e_panier','e_astr','e_pen','e_hs','e_int','e_par','e_ppv','e_exc','e_frais']);
 
   // Affichages
@@ -881,7 +917,7 @@ function initExemple() {
 }
 
 // Listeners
-['annee','classe','forfait','debutant','quotite', ...elInputs].forEach(id => {
+['annee','classe','forfait','dureeHebdo','debutant','quotite', ...elInputs].forEach(id => {
   $(id).addEventListener('input', calcul);
   $(id).addEventListener('change', calcul);
 });
